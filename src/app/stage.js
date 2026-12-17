@@ -76,12 +76,13 @@ export class Stage {
   screenOf(p) { const v = p.clone().project(this.cam); const w = this.host.clientWidth, h = this.host.clientHeight;
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, behind: v.z > 1 || v.z < -1 }; }
   pixelRadius(p, r) { const d = this.cam.position.distanceTo(p); return r / (d * Math.tan(THREE.MathUtils.degToRad(this.cam.fov / 2))) * this.host.clientHeight / 2; }
-  hitAt(x, y) {
+  hitAt(x, y) { return this.hitsAt(x, y)[0] || null; }
+  hitsAt(x, y) {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     this.v2.set(x / w * 2 - 1, -(y / h) * 2 + 1); this.ray.setFromCamera(this.v2, this.cam);
     const roots = this.view.pick ? [].concat(this.view.pick()) : [this.view.scene];
     const hits = this.ray.intersectObjects(roots, true).filter(h => h.object.visible && visibleChain(h.object) && !h.object.userData.noPick && (!h.object.material || h.object.material.opacity === undefined || h.object.material.opacity > 0.2));
-    return hits[0] || null;
+    return hits;
   }
   itemAt(x, y) {
     const cands = [];
@@ -106,7 +107,7 @@ export class Stage {
     el.addEventListener('pointerup', e => {
       if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
       down = null; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (this.mode === 'organ') { const h = this.hitAt(x, y); this.onOrgan && this.onOrgan(h ? organOf(h.object) : null); return; }
+      if (this.mode === 'organ') { const ks = []; for (const h of this.hitsAt(x, y)) { const k = organOf(h.object); if (k && !ks.includes(k)) ks.push(k); } this.onOrgan && this.onOrgan(ks); return; }
       const it = this.itemAt(x, y);
       if (it) this.onItem && this.onItem(it.id); else this.onMiss && this.onMiss(x, y);
     });
@@ -116,7 +117,7 @@ export class Stage {
       setTimeout(() => requestAnimationFrame(() => { pend = false; if (!this.view) return;
         const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
         let label = null;
-        if (this.mode === 'organ') { const h = this.hitAt(x, y); label = h && organOf(h.object) ? 'Click to choose this organ' : null; }
+        if (this.mode === 'organ') { label = this.hitsAt(x, y).some(h => organOf(h.object)) ? 'Click to choose this organ' : null; }
         else { const it = this.itemAt(x, y); if (it) label = it.found ? it.title : 'Examine here'; }
         el.style.cursor = label ? 'zoom-in' : 'grab';
         if (label) { this.tip.textContent = label; this.tip.style.left = (x + 16) + 'px'; this.tip.style.top = (y + 12) + 'px'; this.tip.classList.remove('hidden'); }

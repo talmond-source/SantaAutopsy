@@ -310,10 +310,12 @@ async function runTool(id) {
 
 /* ---------------------------------------------------------- organ match */
 function pickOrgan(organ) { selOrgan = organ; stage.mode = organ ? 'organ' : 'examine'; renderNotebook(); if (organ) { const m = $('#orgmsg'); if (m) m.textContent = 'Now click that organ inside Santa.'; } }
-function clickOrgan(key) {
+function clickOrgan(keys) {
   const s = stationOf(state.cur), st = ST(s.id); const msg = $('#orgmsg');
   if (!selOrgan) return;
-  if (key === selOrgan) {
+  if (!Array.isArray(keys)) keys = keys ? [keys] : [];
+  const key = keys[0] || null;
+  if (keys.includes(selOrgan)) {
     st.matched.push(selOrgan); const m = s.matches.find(x => x.organ === selOrgan); addEv(m.sys + ' system', `${m.name}: ${m.job}.`); flashEv();
     selOrgan = null; stage.mode = 'examine'; save(); renderNotebook(); renderTop(); renderDrawers();
   } else if (msg) msg.innerHTML = `<span class="warn">${key ? 'Not that one.' : 'That was not an organ.'} Look at its shape and where it sits in the body, and try again.</span>`;
