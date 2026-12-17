@@ -1,0 +1,10 @@
+import fs from 'fs'; import zlib from 'zlib';
+import { startRecording } from '../src/gfx/sdf.js';
+import { encode } from '../src/bake/codec.js';
+import { buildAll } from '../src/models/all.js';
+const rec = startRecording(); const t = Date.now();
+buildAll();
+const { head, bin } = encode([...rec.entries()]);
+const gz = zlib.gzipSync(bin, { level: 9 });
+fs.writeFileSync('src/bake/baked.js', `export const HEAD=${JSON.stringify(head)};\nexport const BIN="${gz.toString('base64')}";\n`);
+console.log('meshes', head.length, 'raw', (bin.length/1e6).toFixed(2), 'MB gz', (gz.length/1e6).toFixed(2), 'MB', 'verts', head.reduce((a,h)=>a+h.nv,0), 'ms', Date.now()-t);

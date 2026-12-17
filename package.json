@@ -1,0 +1,13 @@
+{
+  "name": "santa-autopsy",
+  "private": true,
+  "type": "module",
+  "scripts": { "bake": "node tools/bake.mjs", "build": "node tools/build.mjs && cp dist/index.html index.html" },
+  "dependencies": {
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/mountains-of-christmas": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "0.162.0"
+  }
+}
