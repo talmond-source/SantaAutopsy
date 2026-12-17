@@ -107,7 +107,6 @@ const STATIONS = [
     {h:'Your job', html:`Before examining each organ, learn where it is. Match each name to the right organ on the diagram.`},
   ],
   matches:[
-    {organ:'trachea', name:'Windpipe (trachea)', sys:'Respiratory', job:'carries air down to the lungs'},
     {organ:'lungs', name:'Lungs', sys:'Respiratory', job:'move oxygen from the air into the blood'},
     {organ:'heart', name:'Heart', sys:'Circulatory', job:'pumps blood all around the body'},
     {organ:'liver', name:'Liver', sys:'Digestive', job:'cleans the blood and breaks down poisons'},

@@ -31,7 +31,7 @@ function examDone(s) {
   if (s.signIn) return !!(state.name.trim() && state.period.trim());
   if (s.items && s.items.some(it => !st.found.includes(it.id))) return false;
   if (s.tools && s.tools.some(t => !st.tools.includes(t.id))) return false;
-  if (s.matches && st.matched.length < s.matches.length) return false;
+  if (s.matches && s.matches.some(m => !st.matched.includes(m.organ))) return false;
   if (s.slides && st.slides.length < s.slides.length) return false;
   if (s.samples && st.runs.length < s.samples.length) return false;
   return true;
@@ -196,7 +196,7 @@ function signInHTML() {
 
 function organHTML(s) {
   const st = ST(s.id); const opened = st.tools.includes('open');
-  let h = `<h3 class="sec">Name the organs <span class="count">${st.matched.length} of ${s.matches.length}</span></h3>`;
+  let h = `<h3 class="sec">Name the organs <span class="count">${s.matches.filter(m => st.matched.includes(m.organ)).length} of ${s.matches.length}</span></h3>`;
   if (!opened) return h + `<div class="lockmsg">Open the body with your tools first.</div>`;
   h += `<p class="small">Click a name, then click that organ inside Santa. Drag to turn the body if you need to.</p><div class="items">`;
   s.matches.forEach(m => { const ok = st.matched.includes(m.organ);
